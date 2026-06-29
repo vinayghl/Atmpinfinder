@@ -1,0 +1,6 @@
+{
+  "name": "PIN Finder",
+  "description": "Crack the hidden 4-digit PIN in this logic puzzle game before the time runs out.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
