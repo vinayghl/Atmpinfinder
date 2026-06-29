@@ -72,8 +72,14 @@ fun HowToPlayScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("✅", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text("Exact", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("Correct Position", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                             Text("Digit is correct and in the correct spot.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -81,8 +87,14 @@ fun HowToPlayScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("🟡", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text("Partial", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("Wrong Position", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                             Text("Digit exists in the PIN but is in a different spot.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

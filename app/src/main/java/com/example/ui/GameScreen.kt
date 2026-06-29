@@ -31,16 +31,38 @@ import com.example.viewmodel.Guess
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Home
 
 @Composable
 fun GameScreen(
     state: GameState,
+    soundEnabled: Boolean,
     onInputDigit: (Int) -> Unit,
     onClearInput: () -> Unit,
     onSubmitGuess: () -> Unit,
     onNewGame: () -> Unit,
     onHomeClick: () -> Unit
 ) {
+    val soundManager = rememberSoundManager()
+
+    LaunchedEffect(state.remainingTimeSeconds) {
+        if (state.status == GameStatus.PLAYING) {
+            if (state.remainingTimeSeconds in 1..10) {
+                soundManager.playWarning(soundEnabled)
+            } else if (state.remainingTimeSeconds > 0) {
+                soundManager.playTick(soundEnabled)
+            }
+        }
+    }
+
+    LaunchedEffect(state.status) {
+        if (state.status == GameStatus.WON) {
+            soundManager.playWin(soundEnabled)
+        } else if (state.status == GameStatus.LOST) {
+            soundManager.playLose(soundEnabled)
+        }
+    }
+
     val timerColor by animateColorAsState(
         targetValue = when {
             state.remainingTimeSeconds > state.difficulty.timeLimitSeconds / 2 -> MaterialTheme.colorScheme.primary
@@ -51,10 +73,18 @@ fun GameScreen(
         label = "Timer Color"
     )
 
+    val backgroundGradient = androidx.compose.ui.graphics.Brush.verticalGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+            MaterialTheme.colorScheme.background
+        )
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(brush = backgroundGradient)
+            .systemBarsPadding()
     ) {
         // Header
         Row(
@@ -64,6 +94,15 @@ fun GameScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            IconButton(
+                onClick = onHomeClick,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                    .size(48.dp)
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Default.Home, contentDescription = "Home", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
             Box(
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
@@ -195,8 +234,14 @@ fun GameScreen(
         // Keypad
         if (state.status == GameStatus.PLAYING) {
             Keypad(
-                onDigit = onInputDigit,
-                onClear = onClearInput
+                onDigit = {
+                    soundManager.playClick(soundEnabled)
+                    onInputDigit(it)
+                },
+                onClear = {
+                    soundManager.playClick(soundEnabled)
+                    onClearInput()
+                }
             )
             
             // Footer
@@ -207,7 +252,10 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Button(
-                    onClick = onNewGame,
+                    onClick = {
+                        soundManager.playClick(soundEnabled)
+                        onNewGame()
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
@@ -222,7 +270,10 @@ fun GameScreen(
                 }
                 
                 Button(
-                    onClick = onSubmitGuess,
+                    onClick = {
+                        soundManager.playSubmit(soundEnabled)
+                        onSubmitGuess()
+                    },
                     modifier = Modifier
                         .weight(1.5f)
                         .height(48.dp),
@@ -291,17 +342,17 @@ fun GuessHistoryItem(guess: Guess) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
                 modifier = Modifier
-                    .background(Color.White.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Text("✅ ${guess.correctPosition}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text("Exact: ${guess.correctPosition}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Box(
                 modifier = Modifier
-                    .background(Color.White.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Text("🟡 ${guess.wrongPosition}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text("Partial: ${guess.wrongPosition}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
                             val gameState by gameViewModel.uiState.collectAsState()
                             GameScreen(
                                 state = gameState,
+                                soundEnabled = settings?.soundEnabled ?: true,
                                 onInputDigit = gameViewModel::inputDigit,
                                 onClearInput = gameViewModel::clearInput,
                                 onSubmitGuess = gameViewModel::submitGuess,
